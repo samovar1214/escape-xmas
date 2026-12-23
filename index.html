@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>脱出ゲーム：クリスマス</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="title" class="screen">
+    <img class="abs" src="assets/2d/ui3/title_bg.png" style="left:0;top:0">
+    <img id="title-logo1" class="abs" src="assets/2d/logo/title_text_escape_game.png" style="top:120px">
+    <img class="abs" src="assets/2d/logo/title_christmas_display.png" style="left:280px;top:216px">
+    <img id="btn-start" class="abs btn" data-img="assets/2d/ui3/title_start" src="assets/2d/ui3/title_start.png" style="left:490px;top:470px">
+    <img id="btn-continue" class="abs btn" data-img="assets/2d/ui3/title_continue" src="assets/2d/ui3/title_continue.png" style="left:490px;top:570px">
+  </div>
+
+  <div id="game" class="screen hidden">
+    <div id="view">
+      <img id="view-img" class="abs" style="left:0;top:0">
+      <video id="view-video" class="abs hidden" style="left:0;top:0" playsinline></video>
+      <div id="view-layers" class="abs" style="left:0;top:0"></div>
+      <div id="hit" class="abs" style="left:0;top:0;width:1080px;height:720px"></div>
+      <div id="debug-boxes" class="abs hidden" style="left:0;top:0"></div>
+      <img id="nav-left" class="abs btn hidden" data-img="assets/2d/ui/nav_left" src="assets/2d/ui/nav_left.png" style="left:12px;top:312px">
+      <img id="nav-right" class="abs btn hidden" data-img="assets/2d/ui/nav_right" src="assets/2d/ui/nav_right.png" style="left:1008px;top:312px">
+      <img id="nav-back" class="abs btn hidden" data-img="assets/2d/ui/nav_back" src="assets/2d/ui/nav_back.png" style="left:492px;top:654px">
+      <div id="dialogue" class="abs hidden" style="left:0;top:576px">
+        <span id="dialogue-text"></span>
+      </div>
+      <div id="zoom" class="abs hidden" style="left:0;top:0;width:1080px;height:720px">
+        <img id="zoom-img" class="abs" style="left:0;top:0">
+        <img id="zoom-close" class="abs" src="assets/2d/ui4/item_close_icon_40.png" style="left:1010px;top:30px;cursor:pointer">
+      </div>
+      <div id="howto" class="abs hidden" style="left:0;top:0;width:1080px;height:720px">
+        <img class="abs" src="assets/2d/ui3/overlay_dim_1080x720.png" style="left:0;top:0">
+        <img class="abs" src="assets/2d/ui6/howto_window_1000x650.png" style="left:40px;top:35px">
+        <div id="howto-close" class="abs" style="left:970px;top:65px;width:40px;height:40px;cursor:pointer"></div>
+      </div>
+    </div>
+    <div id="side" class="abs" style="left:1080px;top:0;width:200px;height:720px">
+      <img class="abs" src="assets/2d/ui4/inventory_panel_200x720.png" style="left:0;top:0">
+      <div id="inv"></div>
+      <img id="btn-save" class="abs btn" data-img="assets/2d/ui5/side_save" src="assets/2d/ui5/side_save.png" style="left:8px;top:404px">
+      <img id="btn-howto" class="abs btn" data-img="assets/2d/ui5/side_howto" src="assets/2d/ui5/side_howto.png" style="left:8px;top:470px">
+      <div id="sound-bgm" class="abs sound" data-ch="bgm" style="left:8px;top:548px;width:176px;height:58px">
+        <img class="abs" src="assets/2d/ui5/sound_label_bgm.png" style="left:6px;top:0">
+        <img class="abs icon" src="assets/2d/ui4/sound_icon_3.png" style="left:6px;top:22px;cursor:pointer">
+        <img class="abs" src="assets/2d/ui4/sound_track_120x12.png" style="left:46px;top:31px">
+        <div class="abs fill" style="left:46px;top:31px;height:12px;overflow:hidden"><img src="assets/2d/ui4/sound_fill_120x12.png"></div>
+        <img class="abs knob" src="assets/2d/ui4/sound_knob_22.png" style="top:26px;cursor:pointer">
+        <div class="abs track-hit" style="left:40px;top:20px;width:134px;height:34px;cursor:pointer"></div>
+      </div>
+      <div id="sound-se" class="abs sound" data-ch="se" style="left:8px;top:636px;width:176px;height:58px">
+        <img class="abs" src="assets/2d/ui5/sound_label_se.png" style="left:6px;top:0">
+        <img class="abs icon" src="assets/2d/ui4/sound_icon_3.png" style="left:6px;top:22px;cursor:pointer">
+        <img class="abs" src="assets/2d/ui4/sound_track_120x12.png" style="left:46px;top:31px">
+        <div class="abs fill" style="left:46px;top:31px;height:12px;overflow:hidden"><img src="assets/2d/ui4/sound_fill_120x12.png"></div>
+        <img class="abs knob" src="assets/2d/ui4/sound_knob_22.png" style="top:26px;cursor:pointer">
+        <div class="abs track-hit" style="left:40px;top:20px;width:134px;height:34px;cursor:pointer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ending" class="screen hidden">
+    <img class="abs" src="assets/2d/ui3/ending_bg.png" style="left:0;top:0">
+    <img id="end-logo1" class="abs" src="assets/2d/logo/ending_text_escape_success.png" style="top:92px">
+    <img id="end-logo2" class="abs" src="assets/2d/logo/ending_merry_christmas_display.png" style="top:160px">
+    <img id="btn-share" class="abs btn" data-img="assets/2d/ui3/ending_share" src="assets/2d/ui3/ending_share.png" style="left:440px;top:460px">
+    <img id="btn-totitle" class="abs btn" data-img="assets/2d/ui3/ending_title" src="assets/2d/ui3/ending_title.png" style="left:440px;top:560px">
+  </div>
+
+  <div id="fade" class="abs hidden" style="left:0;top:0;width:1280px;height:720px"></div>
+
+  <div id="debug-panel" class="hidden">
+    <div id="debug-info"></div>
+    <input id="debug-jump" placeholder="S06C / 74 / 074_S06C_d1">
+    <button id="debug-go">飛ぶ</button>
+    <button id="debug-all">全フラグ</button>
+    <button id="debug-items">全アイテム</button>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="data/bundle.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

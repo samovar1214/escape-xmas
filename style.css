@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "KHHibiya24";
+  src: url("assets/2d/fonts/KH-Dot-Hibiya-24.ttf") format("truetype");
+}
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: #000; overflow: hidden;
+}
+#stage {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 720px;
+  transform-origin: 0 0; overflow: hidden; background: #000;
+  font-family: "KHHibiya24", monospace; font-size: 24px; color: #F2F0EA;
+  -webkit-font-smoothing: none; font-smooth: never;
+  user-select: none; -webkit-user-select: none;
+}
+#stage img, #stage video, #stage .pix {
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  -webkit-user-drag: none;
+}
+.screen { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+.abs { position: absolute; }
+.hidden { display: none !important; }
+.btn { cursor: pointer; }
+.btn.disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+#view { position: absolute; left: 0; top: 0; width: 1080px; height: 720px; overflow: hidden; }
+#view-img, #view-video { width: 1080px; height: 720px; }
+#view-layers img { position: absolute; }
+#hit.pointer { cursor: pointer; }
+#dialogue {
+  width: 1080px; height: 72px;
+  display: flex; justify-content: center; align-items: center;
+}
+#dialogue-text {
+  display: inline-block; padding: 0 24px; background: rgba(10, 16, 34, 0.6);
+  line-height: 36px; text-align: center; white-space: pre; color: #FFF8E8;
+}
+#dialogue-text .kuten { margin-right: -0.5em; }
+#dialogue.plain #dialogue-text {
+  background: none;
+  text-shadow: -2px 0 #0A1022, 2px 0 #0A1022, 0 -2px #0A1022, 0 2px #0A1022,
+               -2px -2px #0A1022, 2px -2px #0A1022, -2px 2px #0A1022, 2px 2px #0A1022;
+}
+#zoom { z-index: 5; }
+#zoom-img { cursor: pointer; }
+#dialogue { z-index: 6; }
+#howto { z-index: 7; }
+#fade { z-index: 40; background: #000; opacity: 0; transition: opacity 1s linear; }
+#fade.on { opacity: 1; }
+#inv .slot { position: absolute; width: 90px; height: 90px; cursor: pointer; }
+#inv .slot .frame { position: absolute; left: 0; top: 0; }
+#inv .slot .item { position: absolute; left: 6px; top: 6px; width: 78px; height: 78px; overflow: hidden; }
+#inv .slot .item div { position: absolute; background-repeat: no-repeat; }
+#debug-boxes div {
+  position: absolute; box-sizing: border-box; border: 2px solid; pointer-events: none;
+  font-size: 12px; line-height: 14px; font-family: monospace; white-space: nowrap; color: #fff;
+}
+#debug-boxes div span { background: rgba(0, 0, 0, 0.7); padding: 0 2px; }
+#debug-panel {
+  position: absolute; left: 4px; top: 4px; z-index: 50; background: rgba(0, 0, 0, 0.75);
+  font: 12px monospace; color: #fff; padding: 4px; max-width: 560px;
+}
+#debug-panel input { width: 170px; font: 12px monospace; }
+#debug-info { white-space: pre-wrap; margin-bottom: 4px; }
