@@ -200,22 +200,71 @@
     if (i >= 0) { S.inv.splice(i, 1); if (S.sel === id) S.sel = null; drawInventory(); }
   }
 
+  function decodeImage(src) {
+    const im = new Image(); im.src = src;
+    const p = im.decode ? im.decode() : new Promise((ok) => { im.onload = im.onerror = ok; });
+    return p.catch(() => {});
+  }
+  const viewImage = (v) => A(v.image || ("renders/" + v.file + ".png"));
+  const isVideo = (v) => !!(v.image && v.image.endsWith(".mp4"));
+  function variantOf(name) {
+    const view = SCREENS.views[name]; if (!view) return null;
+    return view.variants.find((x) => cond(x.when)) || view.variants[view.variants.length - 1];
+  }
+  const warmed = new Set();
+  function preloadNext(view, v) {
+    const nav = view.nav || {}, to = [nav.left, nav.right, nav.back];
+    for (const h of v.hotspots || []) {
+      const a = h.action || {};
+      to.push(a.to, a.goto);
+      if (a.type === "lock" && SCREENS.locks[a.lock] && SCREENS.locks[a.lock].on_success) to.push(SCREENS.locks[a.lock].on_success.goto);
+    }
+    for (const name of to) {
+      const nv = name && variantOf(name);
+      if (!nv || isVideo(nv)) continue;
+      const src = viewImage(nv);
+      if (!warmed.has(src)) { warmed.add(src); new Image().src = src; }
+    }
+  }
+  const keepSmall = [];
+  function preloadSmall() {
+    if (keepSmall.length) return;
+    const srcs = new Set();
+    for (const P of Object.values(PRESS_FX)) for (const k of P.keys) srcs.add(A(pressImage(P, k)));
+    for (const view of Object.values(SCREENS.views)) for (const v of view.variants) for (const L of v.layers || []) {
+      if (L.kind === "overlay") { srcs.add(A(L.image)); continue; }
+      const lock = SCREENS.locks[L.lock]; if (!lock) continue;
+      const vals = [...(lock.values || []), ...Object.values(lock.fixed || {}), ...(lock.kind === "sequence" ? lock.parts || [] : [])];
+      for (const x of vals) srcs.add(lockValueImage(L.images, x));
+    }
+    for (const src of srcs) { const im = new Image(); im.src = src; keepSmall.push(im); }
+  }
+
+  let renderSeq = 0;
   function render() {
     clearTimeout(autoTimer);
+    const seq = ++renderSeq;
     const view = SCREENS.views[S.view];
     const v = currentVariant();
     const img = $("view-img"), vid = $("view-video");
-    if (v.image && v.image.endsWith(".mp4")) {
+    if (isVideo(v)) {
       img.classList.add("hidden"); vid.classList.remove("hidden");
       if (vid.getAttribute("src") !== A(v.image)) { vid.src = A(v.image); }
       vid.currentTime = 0; vid.volume = Sound.level("se"); vid.muted = Sound.level("se") <= 0;
       vid.play().catch(() => {});
       Sound.startTrack(VIDEO_SE[v.file]);
+      drawLayers(v);
     } else {
-      vid.pause(); vid.classList.add("hidden"); img.classList.remove("hidden");
-      img.src = A(v.image || ("renders/" + v.file + ".png"));
+      vid.pause();
+      const src = viewImage(v);
+      Promise.all([...new Set([src, ...layerList(v).map((w) => w.src)])].map(decodeImage)).then(() => {
+        if (seq !== renderSeq) return;
+        vid.classList.add("hidden"); img.classList.remove("hidden");
+        if (img.getAttribute("src") !== src) img.src = src;
+        drawLayers(v);
+        preloadNext(view, v);
+      });
     }
-    drawLayers(v);
     const nav = view.nav || {};
     $("nav-left").classList.toggle("hidden", !nav.left);
     $("nav-right").classList.toggle("hidden", !nav.right);
@@ -237,10 +286,27 @@
   function lockValueImage(tpl, value) { return A(tpl.split("{v}").join(value)); }
 
   function drawLayers(v) {
-    const box = $("view-layers"); box.innerHTML = "";
-    const addImg = (src, x, y) => {
-      const im = document.createElement("img"); im.src = src; im.style.left = x + "px"; im.style.top = y + "px"; box.appendChild(im);
+    const box = $("view-layers"), want = layerList(v);
+    const old = Array.from(box.children), used = new Set(), nodes = new Array(want.length);
+    const take = (i, same) => {
+      const w = want[i], im = old.find((o) => !used.has(o) && o.dataset.src === w.src && (!same || (o.dataset.x === String(w.x) && o.dataset.y === String(w.y))));
+      if (im) { used.add(im); nodes[i] = im; }
     };
+    want.forEach((w, i) => take(i, true));
+    want.forEach((w, i) => { if (!nodes[i]) take(i, false); });
+    for (const o of old) if (!used.has(o)) o.remove();
+    want.forEach((w, i) => {
+      let im = nodes[i];
+      if (!im) { im = document.createElement("img"); im.dataset.src = w.src; im.src = w.src; }
+      if (im.dataset.x !== String(w.x)) { im.dataset.x = String(w.x); im.style.left = w.x + "px"; }
+      if (im.dataset.y !== String(w.y)) { im.dataset.y = String(w.y); im.style.top = w.y + "px"; }
+      if (box.children[i] !== im) box.insertBefore(im, box.children[i] || null);
+    });
+  }
+
+  function layerList(v) {
+    const want = [];
+    const addImg = (src, x, y) => want.push({ src, x, y });
     if (pressFx) addImg(A(pressFx.image), 0, 0);
     for (const L of v.layers || []) {
       if (L.kind === "overlay") {
@@ -259,6 +325,7 @@
         else if (lock.fixed && lock.fixed[part]) put(lock.fixed[part], xy);
       }
     }
+    return want;
   }
 
   function drawInventory() {
@@ -445,7 +512,7 @@
   function drawTitle() { $("btn-continue").classList.toggle("disabled", !hasSave()); show("title"); Sound.bgm(null); Sound.stopTrack(); $("view-video").pause(); }
   function startGame(state) {
     S = state; forced = null; closeDialogue(); closeZoom(); $("howto").classList.add("hidden");
-    show("game"); drawInventory(); render(); Sound.bgm("bgm_game");
+    show("game"); drawInventory(); render(); preloadSmall(); Sound.bgm("bgm_game");
   }
   function save() {
     try { localStorage.setItem(CFG.SAVE_KEY, JSON.stringify(S)); } catch (e) { say("say_save_failed"); return; }
